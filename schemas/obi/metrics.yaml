@@ -7,3 +7,10 @@ metrics:
     stability: development
     requirement_level: recommended
     attributes: []
+  - name: test.added
+    instrument: gauge
+    unit: "1"
+    brief: Fixture metric.
+    stability: development
+    requirement_level: recommended
+    attributes: []
