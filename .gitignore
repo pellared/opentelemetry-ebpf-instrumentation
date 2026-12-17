@@ -1,0 +1,4 @@
+schemas/obi/.deps/
+e2e/weaver-report-*.json
+weaver-coverage-out/
+all-weaver-reports/

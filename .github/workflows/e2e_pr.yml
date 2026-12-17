@@ -1,0 +1,30 @@
+name: Weaver registry PR E2E
+on:
+  pull_request:
+    branches: [codex/weaver-e2e-base]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reports:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [integration, k8s, oats]
+    uses: ./.github/workflows/e2e_publish.yml
+    with:
+      suite: ${{ matrix.suite }}
+  old-registry-control:
+    name: Old main-registry control
+    needs: reports
+    uses: ./.github/workflows/e2e_weaver_old_registry.yml
+    with:
+      run_id: ${{ github.run_id }}
+      complete: ${{ needs.reports.result == 'success' }}
+  fixed-coverage:
+    name: Fixed tested-registry coverage
+    needs: reports
+    uses: ./.github/workflows/weaver_coverage_combined.yml
+    with:
+      run_id: ${{ github.run_id }}
+      complete: ${{ needs.reports.result == 'success' }}

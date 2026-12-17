@@ -1,0 +1,45 @@
+name: Publish real Weaver E2E reports
+on:
+  workflow_call:
+    inputs:
+      suite:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: schemas/obi/.deps
+          key: semconv-deps-${{ hashFiles('schemas/obi/manifest.yaml') }}
+      - name: Generate report with the pinned real Weaver image
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          set -euo pipefail
+          echo "Producer tested commit: $(git rev-parse HEAD)"
+          bash scripts/fetch-upstream-semconv.sh
+          image=$(awk '$4=="weaver" {print $2}' dependencies.Dockerfile)
+          docker run --rm --network=none \
+            -v "$PWD/schemas/obi:/obi-registry:ro" \
+            -v "$PWD/e2e/samples.json:/samples.json:ro" \
+            -w /obi-registry "$image" registry live-check \
+            --registry /obi-registry --v2 --input-source /samples.json \
+            --input-format json --format compact \
+            --templates /obi-registry/.live_check_templates --no-stream \
+            > "e2e/weaver-report-${SUITE}.json"
+          jq -e '.matched_signals["test.observed"] > 0 and .violations_seen == 0' "e2e/weaver-report-${SUITE}.json"
+          jq '.matched_signals' "e2e/weaver-report-${SUITE}.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: weaver-reports-${{ inputs.suite }}-${{ github.run_attempt }}
+          path: e2e/weaver-report-*.json
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,12 @@
+name: Integration tests
+on:
+  push:
+    branches: [codex/weaver-e2e-push-*]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reports:
+    uses: ./.github/workflows/e2e_publish.yml
+    with:
+      suite: integration

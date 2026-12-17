@@ -1,0 +1,9 @@
+file_format: definition/2
+metrics:
+  - name: test.observed
+    instrument: gauge
+    unit: "1"
+    brief: Fixture metric.
+    stability: development
+    requirement_level: recommended
+    attributes: []
