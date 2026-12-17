@@ -1,1 +1,1 @@
-Expected failure: test.added is declared but has no sample.
+Covered: both declared metrics have real Weaver input samples.

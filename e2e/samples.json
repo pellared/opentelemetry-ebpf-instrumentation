@@ -1,1 +1,1 @@
-[{"metric": {"name": "test.observed", "instrument": "gauge", "unit": "1", "data_points": [{"attributes": [], "value": 1}]}}]
+[{"metric": {"name": "test.observed", "instrument": "gauge", "unit": "1", "data_points": [{"attributes": [], "value": 1}]}}, {"metric": {"name": "test.added", "instrument": "gauge", "unit": "1", "data_points": [{"attributes": [], "value": 1}]}}]
